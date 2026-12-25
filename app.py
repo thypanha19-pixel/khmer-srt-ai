@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 
 app = FastAPI(title="KHMER SRT AI")
 
@@ -14,11 +14,7 @@ app.add_middleware(
 
 @app.get("/")
 def home():
-    return {
-        "name": "KHMER SRT AI",
-        "status": "online",
-        "version": "1.0"
-    }
+    return FileResponse("index.html")
 
 @app.get("/health")
 def health():
