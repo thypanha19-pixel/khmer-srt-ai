@@ -3,126 +3,246 @@
 <html lang="km">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KHMER SRT AI</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif;padding:18px}
-main{max-width:850px;margin:auto}
-header{text-align:center;padding:20px}
-h1{color:#34d399}
-.card{background:#172235;border:1px solid #30415a;border-radius:16px;padding:18px;margin:15px 0}
-input,select,button,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #40516b;background:#0b1220;color:white;margin:8px 0;font-size:15px}
-button{background:#059669;border:0;font-weight:bold}
-button:disabled{opacity:.5}
-.item{background:#101b2c;padding:12px;border-radius:12px;margin:12px 0}
-.small{color:#9aabc2;font-size:13px}
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #0b1220;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+main {
+    max-width: 700px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 20px 0;
+}
+
+h1 {
+    color: #34d399;
+}
+
+.card {
+    background: #172235;
+    border: 1px solid #30415c;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    border-radius: 9px;
+    font-size: 16px;
+}
+
+input, select {
+    background: #0b1220;
+    color: white;
+    border: 1px solid #475569;
+}
+
+button {
+    background: #059669;
+    color: white;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#status {
+    color: #fbbf24;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+audio {
+    width: 100%;
+    margin-top: 15px;
+}
+
+.download {
+    display: block;
+    background: #2563eb;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    padding: 14px;
+    border-radius: 9px;
+    margin-top: 12px;
+}
+
+#results {
+    display: none;
+}
+
+#preview {
+    background: #0b1220;
+    padding: 12px;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 250px;
+    overflow-y: auto;
+}
 </style>
 </head>
+
 <body>
 <main>
+
 <header>
-<h1>🎙️ KHMER SRT AI</h1>
-<p>Chinese → Khmer Subtitle & Voice</p>
+    <h1>🎙️ KHMER SRT AI</h1>
+    <p>Chinese → Khmer Subtitle & Voice</p>
 </header>
 
 <section class="card">
-<h3>📁 Upload SRT</h3>
-<input type="file" id="file" accept=".srt">
-<p id="status">សូមជ្រើសរើសឯកសារ SRT</p>
+    <h3>📁 Upload SRT</h3>
+
+    <input
+        type="file"
+        id="file"
+        accept=".srt"
+    >
+
+    <p>ជ្រើសរើសឯកសារ Subtitle ភាសាចិន</p>
 </section>
 
 <section class="card">
-<h3>⚙️ ការកំណត់</h3>
-<label>សំឡេង</label>
-<select id="voice">
-<option value="male">ប្រុសខ្មែរ</option>
-<option value="female">ស្រីខ្មែរ</option>
-</select>
-<label>ល្បឿននិយាយ</label>
-<select id="speed">
-<option value="0.8">យឺត</option>
-<option value="1" selected>ធម្មតា</option>
-<option value="1.2">លឿនបន្តិច</option>
-<option value="1.5">លឿន</option>
-</select>
+    <h3>⚙️ ការកំណត់សំឡេង</h3>
+
+    <label for="voice">ជ្រើសរើសសំឡេងខ្មែរ</label>
+
+    <select id="voice">
+        <option value="female">ស្រី - Sreymom</option>
+        <option value="male">ប្រុស - Piseth</option>
+    </select>
 </section>
 
 <section class="card">
-<h3>📝 Subtitle Editor</h3>
-<div id="editor">មិនទាន់មានឯកសារ</div>
-<button onclick="downloadSRT()">Download SRT</button>
+    <h3>🚀 Generate Khmer MP3</h3>
+
+    <button id="generate" onclick="generateMP3()">
+        Generate Khmer MP3
+    </button>
+
+    <p id="status">សូម Upload ឯកសារ SRT ជាមុនសិន។</p>
 </section>
 
-<section class="card">
-<h3>🎧 បង្កើតសំឡេង MP3</h3>
-<p class="small">ត្រូវការភ្ជាប់ AI Translation និង Khmer TTS Server ដើម្បីបង្កើតសំឡេងពិតប្រាកដ។</p>
-<button disabled>Generate Khmer MP3</button>
+<section class="card" id="results">
+    <h3>🔊 ស្តាប់សំឡេងខ្មែរ</h3>
+
+    <audio id="player" controls></audio>
+
+    <a id="mp3download" class="download">
+        ⬇ Download Khmer MP3
+    </a>
+
+    <a id="srtdownload" class="download">
+        ⬇ Download Khmer SRT
+    </a>
+
+    <h3>📝 Khmer Subtitle Preview</h3>
+
+    <pre id="preview"></pre>
 </section>
+
 </main>
 
 <script>
-let subtitles=[];
+async function generateMP3() {
 
-document.getElementById('file').onchange=async e=>{
- const file=e.target.files[0];
- if(!file)return;
- const text=await file.text();
- subtitles=[];
- const blocks=text.replace(/\r/g,'').trim().split(/\n\s*\n/);
- blocks.forEach(block=>{
-  const lines=block.split('\n');
-  const t=lines.findIndex(x=>x.includes('-->'));
-  if(t<0)return;
-  subtitles.push({
-   time:lines[t],
-   chinese:lines.slice(t+1).join('\n'),
-   khmer:''
-  });
- });
- render();
- document.getElementById('status').textContent=
- 'បាន Upload '+subtitles.length+' Subtitle';
-};
+    const fileInput = document.getElementById("file");
+    const voice = document.getElementById("voice").value;
+    const button = document.getElementById("generate");
+    const status = document.getElementById("status");
+    const results = document.getElementById("results");
 
-function render(){
- const editor=document.getElementById('editor');
- editor.innerHTML='';
- subtitles.forEach((s,i)=>{
-  const div=document.createElement('div');
-  div.className='item';
-  const heading=document.createElement('b');
-  heading.textContent='Subtitle '+(i+1);
-  const time=document.createElement('p');
-  time.className='small';
-  time.textContent=s.time;
-  const cn=document.createElement('p');
-  cn.textContent=s.chinese;
-  const area=document.createElement('textarea');
-  area.placeholder='បញ្ចូលភាសាខ្មែរ...';
-  area.value=s.khmer;
-  area.oninput=()=>subtitles[i].khmer=area.value;
-  div.append(heading,time,cn,area);
-  editor.append(div);
- });
-}
+    if (!fileInput.files.length) {
+        status.textContent = "សូមជ្រើសរើសឯកសារ SRT ជាមុនសិន!";
+        return;
+    }
 
-function downloadSRT(){
- if(!subtitles.length){
-  alert('សូម Upload SRT ជាមុន');
-  return;
- }
- const output=subtitles.map((s,i)=>
- (i+1)+'\n'+s.time+'\n'+(s.khmer||s.chinese)
- ).join('\n\n');
- const blob=new Blob(['\uFEFF'+output],{type:'text/plain;charset=utf-8'});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;
- a.download='khmer-subtitle.srt';
- a.click();
- URL.revokeObjectURL(url);
+    const file = fileInput.files[0];
+
+    if (!file.name.toLowerCase().endsWith(".srt")) {
+        status.textContent = "សូម Upload ឯកសារ .srt ប៉ុណ្ណោះ!";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("voice", voice);
+
+    button.disabled = true;
+    button.textContent = "⏳ កំពុងបង្កើត...";
+    status.textContent = "កំពុងបកប្រែភាសាចិនទៅខ្មែរ... សូមរង់ចាំ។";
+    results.style.display = "none";
+
+    try {
+
+        const response = await fetch("/process", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Server error");
+        }
+
+        status.textContent = "✅ បង្កើត Khmer MP3 ជោគជ័យ!";
+
+        document.getElementById("player").src = data.mp3_url;
+
+        document.getElementById("mp3download").href =
+            data.mp3_url;
+
+        document.getElementById("srtdownload").href =
+            data.srt_url;
+
+        const srtResponse = await fetch(data.srt_url);
+
+        const srtText = await srtResponse.text();
+
+        document.getElementById("preview").textContent =
+            srtText;
+
+        results.style.display = "block";
+
+        document.getElementById("player").load();
+
+    } catch (error) {
+
+        status.textContent = "❌ មានបញ្ហា: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Generate Khmer MP3";
+
+    }
 }
 </script>
+
 </body>
 </html>
