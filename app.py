@@ -14,7 +14,7 @@ from openai import OpenAI
 
 app = FastAPI(title="KHMER SRT AI")
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 
 OUTPUT_DIR = tempfile.gettempdir()
 jobs = {}
